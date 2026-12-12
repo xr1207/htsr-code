@@ -661,16 +661,39 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--device", default=None, help="CUDA device, for example cuda:0 or cuda:1"
     )
+    parser.add_argument(
+        "--add-noisy",
+        action="store_true",
+        default=TrainConfig.add_noisy,
+        help="add Gaussian noise to target values (disabled by default)",
+    )
+    parser.add_argument(
+        "--noisy-ratio",
+        type=float,
+        default=TrainConfig.noisy_ratio,
+        help=(
+            "noise standard deviation as a fraction of the clean target RMS "
+            "(default: %(default)s; only used with --add-noisy)"
+        ),
+    )
     args = parser.parse_args()
     if args.max_tokens < 2:
         parser.error("--max-tokens must be at least 2")
+    if not math.isfinite(args.noisy_ratio) or args.noisy_ratio < 0.0:
+        parser.error("--noisy-ratio must be a finite, non-negative number")
+    if args.add_noisy and args.noisy_ratio == 0.0:
+        parser.error("--noisy-ratio must be positive when --add-noisy is enabled")
     args.samples = FIXED_SAMPLE_COUNT
     return args
 
 
 def main() -> None:
     args = parse_args()
-    config = TrainConfig(max_tokens=args.max_tokens)
+    config = TrainConfig(
+        max_tokens=args.max_tokens,
+        add_noisy=args.add_noisy,
+        noisy_ratio=args.noisy_ratio,
+    )
     x, target, variable_count = build_training_data(
         args.target,
         args.sample_min,

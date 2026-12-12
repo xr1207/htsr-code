@@ -27,7 +27,12 @@ python -u train.py \
 - `--samples`: Number of sample points.
 - `--max-tokens`: Expression length limit (integer, at least 2). Prefer `25` (default) for short expressions and `50` for long expressions.
 - `--device`: CUDA device, such as `cuda:0` or `cuda:1`.
+- `--add-noisy`: Add Gaussian noise to target values (off by default).
+- `--noisy-ratio`: Noise standard deviation relative to target RMS (default: `0.01`, or 1%). Only used with `--add-noisy`; must be positive when enabled.
 
-Example expressions: `sin(x1)`, `x1**2 + x2`, `sin(x1) * cos(x2)`.
+Example with noise ratio `0.01` (1%):
 
-Each execution saves a separate Excel file in `results/` beside `train.py`, including when stopped with Ctrl+C. It contains only the target expression, the expression with the lowest MSE, its simplified form, and the MSE.
+```bash
+python -u train.py --target 'sin(x1)' --device cuda:1 --add-noisy --noisy-ratio 0.01
+```
+
